@@ -1,0 +1,17 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Local run artifacts and secrets (do not commit)
+cookies.txt
+session.txt
+admin-payload.txt
+.env
+
+# OS files
+.DS_Store

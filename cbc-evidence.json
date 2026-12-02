@@ -1,0 +1,6 @@
+{
+  "mode": "CBC",
+  "authenticated_before_decryption": true,
+  "uniform_decryption_errors": true,
+  "regular_user_denied_admin_access": false
+}

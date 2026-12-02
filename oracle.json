@@ -1,0 +1,10 @@
+{
+  "url": "http://173.230.128.67:30707/check",
+  "method": "POST",
+  "token_location": "json",
+  "token_name": "cookie",
+  "token_encoding": "hex",
+  "accepted_status": [200, 403],
+  "delay": 0.05,
+  "timeout": 10
+}

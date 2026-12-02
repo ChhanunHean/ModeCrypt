@@ -1,0 +1,17 @@
+{
+  "website": "http://173.230.128.67:30707",
+  "item": "Session token",
+  "mode": "CBC",
+  "objective": "Regular user performs the admin-only vault action",
+  "payload": "{\"admin\":1}",
+  "forged_token": "d2cd3adfaaaacbc4ef77bce123f5b7f49e1dd31384939b2fe66f1edb137e3626",
+  "observed_evidence": [
+    "forged 32-byte token from a 11-byte payload",
+    "oracle endpoint returned HTTP 200",
+    "oracle response: {\"flag\":\"flag{cv_padding_oracle_cookie_decrypt}\",\"status\":\"ok\"}\n",
+    "verify URL returned HTTP 200",
+    "verify marker found",
+    "verify response: <!DOCTYPE html>\n<html>\n<head><title>Vault Encrypt \u2014 Dashboard</title>\n<style>body{font-family:monospace;background:#0a0a0a;color:#cc88ff;margin:40px auto;max-width:750px;}\n.box{border:1px solid #333;padding:20px;margin:20px 0;} .flag{color:#ffdd00;font-size:1.2em;}\ncode{color:#aaa;word-break:break-a"
+  ],
+  "outcome": "SUCCESS"
+}
