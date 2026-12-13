@@ -2,6 +2,7 @@ import argparse
 import base64
 import binascii
 import json
+import sys
 from pathlib import Path
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlsplit
@@ -15,6 +16,7 @@ from modecrypt.attacks.cbc.http_oracle import (
 )
 from modecrypt.attacks.cbc.oracle_detector import detect_padding_oracle
 from modecrypt.attacks.cbc.padding_oracle import PaddingOracleAttack
+from modecrypt.attacks.ecb import cli as ecb_cli
 from modecrypt.core.assessment import assess
 
 ITEMS = {"session-token": "Session token"}
@@ -142,7 +144,19 @@ def main(argv: list[str] | None = None) -> int:
         help="confirm you have permission to test the configured endpoint",
     )
 
-    args = parser.parse_args(argv)
+    attack_parser = commands.add_parser(
+        "attack", help="run an attack: attack <mode> <technique>"
+    )
+    attack_modes = attack_parser.add_subparsers(dest="mode", metavar="<mode>")
+    ecb_cli.add_ecb_commands(attack_modes)
+    attack_parser.set_defaults(_node_help=attack_parser.print_help)
+    ecb_cli.add_ecb_commands(commands)
+
+    raw = list(sys.argv[1:] if argv is None else argv)
+    args = parser.parse_args(ecb_cli.normalize_argv(raw))
+
+    if args.command in {"attack", "ecb"}:
+        return ecb_cli.dispatch(parser, args)
 
     if args.command == "assess":
         return _run_assess(assess_parser, args)

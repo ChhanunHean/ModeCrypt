@@ -27,3 +27,12 @@ class AttackResult:
             raise ValueError("objective must not be empty")
         if self.status not in {"SUCCESS", "FAILED", "UNVERIFIED"}:
             raise ValueError("status must be SUCCESS, FAILED, or UNVERIFIED")
+
+    def as_dict(self) -> dict[str, object]:
+        """Serialize for a JSON report (matches the report fields)."""
+        return {
+            "mode": self.mode,
+            "objective": self.objective,
+            "status": self.status,
+            "evidence": list(self.evidence),
+        }
