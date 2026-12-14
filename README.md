@@ -228,6 +228,17 @@ the report:
 ./run_cbc.sh
 ```
 
+Prefer a browser? The local web console shows live progress and results:
+
+```bash
+./run_web.sh
+```
+
+It opens `http://127.0.0.1:8000/`, runs only on your machine, and writes the same
+`cbc-attack-report.json`. The target fields are editable in the page, so you can
+test your own authorized website without editing `oracle.json` — that file only
+provides the starting defaults.
+
 Run only one stage if you prefer:
 
 ```bash

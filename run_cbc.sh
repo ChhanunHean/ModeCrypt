@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/bash
 # ModeCrypt CBC demo runner (authorized target only).
 #
 # Usage:
