@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ModeCrypt · CBC Console</title>
+  <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark">◈</span>
+        <span>ModeCrypt</span>
+        <span class="sub">CBC attack console</span>
+      </div>
+      <span id="status-pill" class="pill idle">Idle</span>
+    </header>
+
+    <section class="card">
+      <div class="row space">
+        <h2>Target</h2>
+        <span id="target-summary" class="mono badge">loading…</span>
+      </div>
+      <p class="muted small">
+        These values start from <code>oracle.json</code>, but you can edit them
+        to test any website you are authorized to assess.
+      </p>
+
+      <label class="field">
+        <span>Oracle endpoint URL</span>
+        <input id="oracle-url" class="mono" autocomplete="off"
+               placeholder="https://app.example.com/api/session/validate">
+      </label>
+
+      <div class="grid">
+        <label class="field">
+          <span>Method</span>
+          <select id="method">
+            <option value="POST">POST</option>
+            <option value="GET">GET</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Token location</span>
+          <select id="token-location">
+            <option value="json">json body</option>
+            <option value="header">header</option>
+            <option value="cookie">cookie</option>
+            <option value="query">query string</option>
+            <option value="body">raw body template</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Token field name</span>
+          <input id="token-name" class="mono" autocomplete="off" placeholder="token">
+        </label>
+        <label class="field">
+          <span>Token encoding</span>
+          <select id="token-encoding">
+            <option value="hex">hex</option>
+            <option value="base64">base64</option>
+            <option value="base64url">base64url</option>
+            <option value="raw">raw</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Accepted status codes</span>
+          <input id="accepted-status" class="mono" autocomplete="off" placeholder="200, 403">
+        </label>
+        <label class="field hidden" id="body-template-field">
+          <span>Body template (must contain {token})</span>
+          <input id="body-template" class="mono" autocomplete="off" placeholder="cookie={token}">
+        </label>
+      </div>
+
+      <div class="row" style="margin-top: 14px;">
+        <button id="reload-config" type="button" class="btn tiny ghost">Reload from oracle.json</button>
+        <span id="config-note" class="muted small"></span>
+      </div>
+
+      <p class="notice">
+        Only test a system you own or have explicit written permission to assess.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>1 · Verify the padding oracle</h2>
+      <p class="muted small">
+        Sends a token with valid padding and several malformed variants. A reliable
+        difference between the responses means the site leaks padding errors.
+      </p>
+      <label class="field">
+        <span>Token (optional, same encoding as the config)</span>
+        <input id="token" class="mono" autocomplete="off"
+               placeholder="Leave empty to find a valid token automatically">
+      </label>
+      <div class="row">
+        <button id="probe-btn" class="btn secondary" disabled>Check oracle</button>
+        <span class="muted small">Automatic search usually takes 10–30 seconds.</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Forge an admin token</h2>
+      <p class="muted small">
+        Builds a token whose decrypted text is your payload, then optionally
+        requests the verify URL with it to confirm admin access.
+      </p>
+
+      <div class="grid">
+        <label class="field">
+          <span>Payload</span>
+          <input id="payload" class="mono" value='{"admin":1}'>
+        </label>
+        <label class="field">
+          <span>Workers</span>
+          <input id="workers" type="number" min="1" max="64" value="16">
+        </label>
+        <label class="field">
+          <span>Cookie name</span>
+          <input id="cookie-name" class="mono" value="vault_session">
+        </label>
+        <label class="field">
+          <span>Verify URL</span>
+          <input id="verify-url" class="mono">
+        </label>
+        <label class="field">
+          <span>Verify marker</span>
+          <input id="verify-marker" class="mono" value="Admin Vault">
+        </label>
+        <label class="field">
+          <span>Expected status</span>
+          <input id="verify-status" type="number" min="100" max="599" value="200">
+        </label>
+      </div>
+
+      <label class="check">
+        <input id="authorized" type="checkbox">
+        <span>I have permission to test this target.</span>
+      </label>
+
+      <div class="row">
+        <button id="forge-btn" class="btn primary" disabled>Forge admin token</button>
+        <button id="reset-btn" class="btn ghost" disabled>Reset</button>
+      </div>
+    </section>
+
+    <section id="progress-card" class="card hidden">
+      <div class="row space">
+        <h2 id="phase">Working…</h2>
+        <span id="progress-text" class="mono muted">0%</span>
+      </div>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <p id="progress-message" class="muted small"></p>
+    </section>
+
+    <section id="result-card" class="card hidden">
+      <div class="row space">
+        <h2>Result</h2>
+        <span id="outcome" class="pill"></span>
+      </div>
+      <div id="result-body"></div>
+    </section>
+
+    <section class="card">
+      <div class="row space">
+        <h2>Activity log</h2>
+        <button id="clear-log" class="btn tiny ghost">Clear</button>
+      </div>
+      <pre id="log" class="log">Ready. Configure the target and click a button to begin.</pre>
+    </section>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

@@ -124,6 +124,23 @@ class PaddingOracleAttackTests(unittest.TestCase):
         self.assertEqual(recovered, pkcs7.pad(self.plaintext))
         self.assertGreater(attack.probes, 0)
 
+    def test_progress_callback_reports_each_recovered_position(self):
+        seen: list[tuple[int, int]] = []
+        attack = PaddingOracleAttack(
+            self.oracle,
+            progress=lambda done, total: seen.append((done, total)),
+        )
+
+        attack.encrypt_token(b"hello")
+
+        self.assertEqual(len(seen), BLOCK_SIZE)
+        self.assertEqual(seen[0], (1, BLOCK_SIZE))
+        self.assertEqual(seen[-1], (BLOCK_SIZE, BLOCK_SIZE))
+
+    def test_progress_is_optional(self):
+        attack = PaddingOracleAttack(self.oracle)
+        self.assertIsNone(attack.progress)
+
     def test_cbc_r_encrypts_an_exact_block_multiple(self):
         attack = PaddingOracleAttack(self.oracle)
         desired = b"role=admin;session=0042;exp=9999"

@@ -11,6 +11,10 @@ requires-python = ">=3.10"
 
 [project.scripts]
 modecrypt = "modecrypt.cli:main"
+modecrypt-web = "modecrypt.web:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.setuptools.package-data]
+"modecrypt.webui" = ["*.html", "*.css", "*.js"]

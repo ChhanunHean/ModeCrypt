@@ -39,6 +39,7 @@ class PaddingOracleAttack:
         block_size: int = pkcs7.BLOCK_SIZE,
         delay: float = 0.0,
         workers: int = 1,
+        progress: Callable[[int, int], None] | None = None,
     ) -> None:
         if block_size < 2:
             raise ValueError("block size must be at least 2 bytes")
@@ -46,12 +47,17 @@ class PaddingOracleAttack:
             raise ValueError("delay must not be negative")
         if workers < 1:
             raise ValueError("workers must be at least 1")
+        if progress is not None and not callable(progress):
+            raise TypeError("progress must be callable or None")
         self.oracle = oracle
         self.block_size = block_size
         self.delay = delay
         self.workers = workers
+        self.progress = progress
         self.probes = 0
         self._probes_lock = threading.Lock()
+        self._progress_done = 0
+        self._progress_total = 0
 
     def decrypt(self, ciphertext: bytes, iv: bytes) -> bytes:
         """Decrypt raw CBC ciphertext (without a prepended IV)."""
@@ -59,6 +65,7 @@ class PaddingOracleAttack:
         if len(iv) != self.block_size:
             raise ValueError("IV must be exactly one block")
 
+        self._start_progress(len(ciphertext))
         plaintext = bytearray()
         previous = iv
         for offset in range(0, len(ciphertext), self.block_size):
@@ -107,6 +114,7 @@ class PaddingOracleAttack:
             for offset in range(0, len(data), self.block_size)
         ]
 
+        self._start_progress(len(data))
         ciphertext = [b""] * len(blocks)
         current = seed_block or os.urandom(self.block_size)
         for index in range(len(blocks) - 1, -1, -1):
@@ -153,6 +161,7 @@ class PaddingOracleAttack:
                     f"no valid padding found for byte {position} after 256 guesses"
                 )
             intermediate[position] = matched ^ padding_value
+            self._advance_progress()
 
         return bytes(intermediate)
 
@@ -213,6 +222,15 @@ class PaddingOracleAttack:
     def _check_ciphertext(self, ciphertext: bytes) -> None:
         if not ciphertext or len(ciphertext) % self.block_size:
             raise ValueError("ciphertext must be a non-empty multiple of the block size")
+
+    def _start_progress(self, total: int) -> None:
+        self._progress_done = 0
+        self._progress_total = total
+
+    def _advance_progress(self) -> None:
+        self._progress_done += 1
+        if self.progress is not None:
+            self.progress(self._progress_done, self._progress_total)
 
 
 def _xor(left: bytes, right: bytes) -> bytes:

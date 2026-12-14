@@ -61,6 +61,51 @@ chmod +x run_cbc.sh
 The forge step sends a few thousand requests, so it normally takes **2–5
 minutes**. Let it finish.
 
+### Prefer a web page instead?
+
+The project also ships a **local web console**. It runs only on your computer
+(`127.0.0.1`), opens in your browser, and shows live progress, logs, and the
+result.
+
+```bash
+./run_web.sh
+```
+
+Your browser opens `http://127.0.0.1:8000/`. Then:
+
+1. Tick **I have permission to test this target.**
+2. Click **Check oracle** (about 10–30 seconds).
+3. Click **Forge admin token** (a few minutes).
+4. Read the result card and click **Copy** on the forged token.
+
+Useful options:
+
+```bash
+./run_web.sh --port 8080     # use a different port
+./run_web.sh --no-browser    # do not open the browser automatically
+```
+
+Press `Ctrl+C` in the terminal to stop the server. The web console writes the
+same `cbc-attack-report.json` as the command-line tool.
+
+#### Testing your own website
+
+The **Target** card is editable, so a user can test any website they are
+authorized to assess without editing files by hand:
+
+| Field | Example |
+|---|---|
+| Oracle endpoint URL | `https://their-site.example/check` |
+| Method | `POST` or `GET` |
+| Token location | `json`, `header`, `cookie`, `query`, or `body` |
+| Token field name | `cookie`, `token`, `session`, … |
+| Token encoding | `hex`, `base64`, `base64url`, or `raw` |
+| Accepted status codes | `200, 403` |
+
+For `body` templates, include the `{token}` placeholder, for example
+`cookie={token}`. Click **Reload from oracle.json** to restore the saved
+defaults.
+
 ---
 
 ## 4. What a successful run looks like
@@ -206,8 +251,11 @@ PYTHONPATH=src python3 -m modecrypt.main cbc forge oracle.json \
 | File | Purpose |
 |---|---|
 | `run_cbc.sh` | One-command demo. Edit the variables at the top to change target or payload. |
+| `run_web.sh` | Launches the local web console in your browser. |
+| `web_app.py` | Launcher used by `run_web.sh`. |
 | `oracle.json` | Tells the tool how to talk to the site: URL, JSON field, hex encoding, accepted HTTP codes. |
 | `cbc-attack-report.json` | Generated result: evidence and outcome. |
+| `src/modecrypt/webui/` | HTML, CSS, and JavaScript for the web console. |
 | `src/modecrypt/` | The tool's source code. You do not need to edit it to run the demo. |
 | `tests/` | Offline tests. They never contact the website. |
 
@@ -268,6 +316,8 @@ Expected: all tests pass.
 | `Verdict NO_ORACLE` | The site does not leak padding errors. Stop — the attack does not apply. |
 | Takes a long time | Normal. Forging sends thousands of requests. |
 | `Result UNVERIFIED` | The token was forged but admin access could not be confirmed. Check `--verify-url` and `--verify-marker`. |
+| `Address already in use` | Port 8000 is busy. Run `./run_web.sh --port 8080`. |
+| Web page does not open | Open `http://127.0.0.1:8000/` manually, or check the terminal output for the correct port. |
 
 ---
 
