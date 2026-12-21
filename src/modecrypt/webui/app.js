@@ -75,6 +75,8 @@
       $("token-name").value = config.token_name || "";
       $("token-encoding").value = config.token_encoding || "base64";
       $("accepted-status").value = (config.accepted_status || []).join(", ");
+      $("timeout").value = config.timeout ?? 10;
+      $("retries").value = config.retries ?? 2;
       $("body-template").value = config.body_template || "";
       $("config-note").textContent = `Report: ${config.report_path}`;
 
@@ -134,6 +136,16 @@
       throw new Error("Status codes must be numbers between 100 and 599");
     }
 
+    const timeout = Number($("timeout").value);
+    if (!Number.isFinite(timeout) || timeout <= 0) {
+      throw new Error("Timeout must be a positive number of seconds");
+    }
+    const retriesText = $("retries").value.trim();
+    const retries = retriesText === "" ? 2 : Number(retriesText);
+    if (!Number.isInteger(retries) || retries < 0 || retries > 10) {
+      throw new Error("Retries must be a whole number from 0 to 10");
+    }
+
     const location = $("token-location").value;
     const oracle = {
       url,
@@ -142,6 +154,8 @@
       token_name: $("token-name").value.trim(),
       token_encoding: $("token-encoding").value,
       accepted_status: codes,
+      timeout,
+      retries,
     };
 
     if (location === "body") {
@@ -181,7 +195,7 @@
             authorized: true,
             oracle,
             payload: $("payload").value,
-            workers: Number($("workers").value) || 16,
+            workers: Number($("workers").value) || 8,
             cookie_name: $("cookie-name").value.trim(),
             verify_url: $("verify-url").value.trim(),
             verify_marker: $("verify-marker").value.trim(),

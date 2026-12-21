@@ -31,7 +31,7 @@ VERIFY_MARKER="Admin Vault"
 
 # Output and tuning.
 REPORT_FILE="cbc-attack-report.json"
-WORKERS="${WORKERS:-16}"
+WORKERS="${WORKERS:-8}"
 PYTHON="${PYTHON:-python3}"
 # ---------------------------------------------------------------------------
 

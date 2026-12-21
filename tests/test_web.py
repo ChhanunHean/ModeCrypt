@@ -27,7 +27,27 @@ class WebConsoleTests(unittest.TestCase):
             encoding="utf-8",
         )
         self.report_path = root / "report.json"
-        settings = web.Settings(oracle_path=oracle_path, report_path=self.report_path)
+        self.gcm_oracle_path = root / "gcm-oracle.json"
+        self.gcm_oracle_path.write_text(
+            json.dumps(
+                {
+                    "url": "https://gcm.example.com/check",
+                    "encoding": "hex",
+                    "nonce_field": "nonce",
+                    "ciphertext_field": "ciphertext",
+                    "tag_field": "tag",
+                    "accepted_status": [200],
+                }
+            ),
+            encoding="utf-8",
+        )
+        self.gcm_report_path = root / "gcm-report.json"
+        settings = web.Settings(
+            oracle_path=oracle_path,
+            report_path=self.report_path,
+            gcm_oracle_path=self.gcm_oracle_path,
+            gcm_report_path=self.gcm_report_path,
+        )
         self.settings = settings
         self.server = web.create_server("127.0.0.1", 0, settings)
         self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
@@ -49,16 +69,89 @@ class WebConsoleTests(unittest.TestCase):
         finally:
             connection.close()
 
-    def test_index_is_served(self):
+    def test_homepage_is_served_at_root(self):
         status, body = self.request("GET", "/")
         self.assertEqual(status, 200)
-        self.assertIn(b"ModeCrypt", body)
-        self.assertIn(b"CBC attack console", body)
+        text = body.decode("utf-8")
+        self.assertIn("Choose a mode to explore", text)
+        self.assertIn("Cipher Block Chaining", text)
+        self.assertIn("Galois/Counter Mode", text)
+        self.assertIn("Electronic Codebook", text)
+        self.assertIn("Cipher Feedback", text)
+        self.assertNotIn("CTR", text)
+        self.assertNotIn("OFB", text)
+        self.assertIn('href="/cbc"', text)
+        self.assertIn('href="/gcm"', text)
+        self.assertEqual(text.count('class="mode-card mode-card-available"'), 2)
+        self.assertEqual(text.count('class="mode-card mode-card-locked"'), 2)
+        self.assertEqual(text.count('aria-disabled="true"'), 2)
+
+    def test_gcm_console_is_served_at_gcm(self):
+        status, body = self.request("GET", "/gcm")
+        self.assertEqual(status, 200)
+        text = body.decode("utf-8")
+        self.assertIn("GCM analysis console", text)
+        self.assertIn("Back to Home", text)
+        self.assertIn('href="/"', text)
+
+    def test_gcm_config_describes_the_oracle(self):
+        status, body = self.request("GET", "/api/gcm/config")
+        self.assertEqual(status, 200)
+        config = json.loads(body)
+        self.assertEqual(config["target"], "https://gcm.example.com")
+        self.assertEqual(config["encoding"], "hex")
+        self.assertEqual(config["accepted_status"], [200])
+        self.assertEqual(config["report_path"], str(self.gcm_report_path.resolve()))
+
+    def test_gcm_report_is_missing_before_a_run(self):
+        status, body = self.request("GET", "/api/gcm/report")
+        self.assertEqual(status, 404)
+        self.assertIn("no GCM report", json.loads(body)["error"])
+
+    def test_gcm_job_requires_authorization(self):
+        status, body = self.request(
+            "POST",
+            "/api/gcm/auth",
+            body=json.dumps({"samples": []}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 403)
+        self.assertIn("authorization", json.loads(body)["error"])
+
+    def test_gcm_job_rejects_invalid_oracle_override(self):
+        status, body = self.request(
+            "POST",
+            "/api/gcm/auth",
+            body=json.dumps(
+                {
+                    "authorized": True,
+                    "oracle": {"url": "not-a-url"},
+                    "samples": [],
+                }
+            ),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("http", json.loads(body)["error"])
+
+    def test_cbc_console_is_served_at_cbc(self):
+        status, body = self.request("GET", "/cbc")
+        self.assertEqual(status, 200)
+        text = body.decode("utf-8")
+        self.assertIn("CBC attack console", text)
+        self.assertIn("Back to Home", text)
+        self.assertIn('href="/"', text)
 
     def test_stylesheet_is_served(self):
         status, body = self.request("GET", "/static/style.css")
         self.assertEqual(status, 200)
         self.assertIn(b"--accent", body)
+
+    def test_homepage_stylesheet_is_served(self):
+        status, body = self.request("GET", "/static/home.css")
+        self.assertEqual(status, 200)
+        self.assertIn(b"grid-template-columns: repeat(2", body)
+        self.assertIn(b"@media", body)
 
     def test_config_describes_the_oracle(self):
         status, body = self.request("GET", "/api/config")
@@ -139,7 +232,7 @@ class WebHelperTests(unittest.TestCase):
         self.assertEqual(web._clamp_workers(0), 1)
         self.assertEqual(web._clamp_workers(8), 8)
         self.assertEqual(web._clamp_workers(999), web.MAX_WORKERS)
-        self.assertEqual(web._clamp_workers("not a number"), 16)
+        self.assertEqual(web._clamp_workers("not a number"), 8)
 
     def test_positive_int_falls_back_for_invalid_status(self):
         self.assertEqual(web._positive_int(200, default=200), 200)
@@ -208,6 +301,20 @@ class OracleOverrideTests(unittest.TestCase):
     def test_unknown_override_is_rejected(self):
         with self.assertRaises(ValueError):
             web._config_from_request(self.settings, {"oracle": {"bogus": 1}})
+
+    def test_timeout_and_retry_overrides_are_applied(self):
+        config = web._config_from_request(
+            self.settings,
+            {"oracle": {"timeout": 30, "retries": 3, "retry_backoff": 1.5}},
+        )
+
+        self.assertEqual(config.timeout, 30.0)
+        self.assertEqual(config.retries, 3)
+        self.assertEqual(config.retry_backoff, 1.5)
+
+    def test_invalid_retry_override_is_rejected(self):
+        with self.assertRaises(ValueError):
+            web._config_from_request(self.settings, {"oracle": {"retries": -1}})
 
 
 if __name__ == "__main__":
