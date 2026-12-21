@@ -1,14 +1,14 @@
 {
-  "website": "http://173.230.128.67:30707",
+  "website": "https://shadsyn.tech",
   "item": "Session token",
   "mode": "CBC",
   "objective": "Regular user performs the admin-only action",
   "payload": "{\"admin\":1}",
-  "forged_token": "f643bb614b4fd9fd6fe621d5935249035225721dd7527723570893022b0f9d5a",
+  "forged_token": "7192a19abf8564e99aebf5e567cec8c4cf034742429c9c6232af95f6cad99ffe",
   "observed_evidence": [
     "forged 32-byte token from a 11-byte payload",
     "oracle endpoint returned HTTP 200",
-    "oracle response: {\"flag\":\"flag{cv_padding_oracle_cookie_decrypt}\",\"status\":\"ok\"}",
+    "oracle response: {\"status\":\"ok\",\"flag\":\"flag{cbc_padding_oracle_cookie_decrypt}\"}",
     "verify URL returned HTTP 200",
     "verify marker found"
   ],

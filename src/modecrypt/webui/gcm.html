@@ -149,13 +149,13 @@
           <span>Known plaintext belongs to</span>
           <select id="known-index">
             <option value="">none</option>
-            <option value="0">Sample 1</option>
+            <option value="0" selected>Sample 1</option>
             <option value="1">Sample 2</option>
           </select>
         </label>
         <label class="field">
           <span>Known plaintext</span>
-          <input id="known-plaintext" class="mono" placeholder="user=guest;role">
+          <input id="known-plaintext" class="mono" value="user=guest;role" placeholder="user=guest;role">
         </label>
         <label class="field">
           <span>Known plaintext encoding</span>
@@ -177,7 +177,7 @@
         </label>
         <label class="field">
           <span>Verify URL (optional)</span>
-          <input id="verify-url" class="mono" placeholder="http://127.0.0.1:8070/gcm/dashboard">
+          <input id="verify-url" class="mono" placeholder="https://shadsyn.tech/crypto-lab/dashboard">
         </label>
         <label class="field">
           <span>Cookie name</span>
@@ -203,6 +203,10 @@
         <button id="nonce-btn" class="btn secondary" disabled>Nonce reuse</button>
         <button id="forge-btn" class="btn primary" disabled>Forge tag</button>
       </div>
+      <p id="sample-hint" class="muted small" style="margin: 10px 0 0;">
+        Step 1: click <strong>Fetch from target</strong> for Sample 1 and Sample 2
+        first. Step 2: tick the permission box. Step 3: run an analysis.
+      </p>
     </section>
 
     <section id="progress-card" class="card hidden">
@@ -227,7 +231,7 @@
         <h2>Activity log</h2>
         <button id="clear-log" class="btn tiny ghost">Clear</button>
       </div>
-      <pre id="log" class="log">Ready. Configure the target and click a button to begin.</pre>
+      <pre id="log" class="log">Step 1: click "Fetch from target" for Sample 1 and Sample 2. Step 2: tick the permission box. Step 3: run an analysis.</pre>
     </section>
   </div>
 

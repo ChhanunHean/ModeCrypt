@@ -1,0 +1,26 @@
+{
+  "website": "https://shadsyn.tech",
+  "item": "GCM session token",
+  "mode": "GCM",
+  "objective": "Forge an authenticated GCM message through nonce reuse",
+  "observed_evidence": [
+    "recovered GHASH key H = b1851e1d5fb5fbec1310eef49e3b70f9",
+    "forged nonce cafebabefacedbaddecaf888",
+    "forged ciphertext 24bcca83ec6146e30c47cc",
+    "forged tag f5179ee3431ee100cb94549ddc63d429",
+    "oracle accepted the forged tag",
+    "verify URL returned HTTP 200",
+    "verify marker found"
+  ],
+  "outcome": "SUCCESS",
+  "recovered_h": "b1851e1d5fb5fbec1310eef49e3b70f9",
+  "forged_nonce": "cafebabefacedbaddecaf888",
+  "forged_ciphertext": "24bcca83ec6146e30c47cc",
+  "forged_tag": "f5179ee3431ee100cb94549ddc63d429",
+  "forged_token": "cafebabefacedbaddecaf888.24bcca83ec6146e30c47cc.f5179ee3431ee100cb94549ddc63d429",
+  "cookie_name": "gcm_session",
+  "oracle_accepted": true,
+  "verify_url": "https://shadsyn.tech/crypto-lab/dashboard",
+  "verify_status": 200,
+  "marker_found": true
+}

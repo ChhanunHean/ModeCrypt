@@ -1,0 +1,14 @@
+{
+  "url": "http://127.0.0.1:8070/gcm/check",
+  "method": "POST",
+  "encoding": "hex",
+  "nonce_field": "nonce",
+  "ciphertext_field": "ciphertext",
+  "tag_field": "tag",
+  "aad_field": "aad",
+  "accepted_status": [200],
+  "timeout": 10,
+  "retries": 2,
+  "retry_backoff": 0.5,
+  "sample_url": "http://127.0.0.1:8070/gcm/encrypt?msg={msg}"
+}

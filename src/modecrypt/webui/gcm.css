@@ -21,6 +21,11 @@
   font-size: 0.78rem;
 }
 
+.token-row code.console-snippet {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 .verdict-list {
   margin: 12px 0 0;
   padding: 0;

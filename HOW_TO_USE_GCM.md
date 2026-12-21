@@ -40,27 +40,18 @@ ModeCrypt demonstrates these with three actions:
 - A terminal
 - No `pip install` — the GCM code uses only the Python standard library
 
-The included lab is deliberately vulnerable and runs only on your machine.
-
----
-
-## 3. Quick start with the local lab
-
-Open two terminals in the `ModeCrypt` folder.
-
-Terminal 1 — start the lab:
-
-```bash
-./run_gcm_lab.sh
-```
-
-It serves `http://127.0.0.1:8070/`. The lab:
+The default `gcm-oracle.json` points at the authorized live lab at
+`https://shadsyn.tech/crypto-lab/`. It:
 
 - reuses one nonce for every encryption,
 - compares only the first two bytes of the tag,
 - grants admin access when the decrypted cookie contains `{"admin":1}`.
 
-Terminal 2 — start the web console:
+---
+
+## 3. Quick start with the live lab
+
+Start the web console in the `ModeCrypt` folder:
 
 ```bash
 ./run_web.sh
@@ -71,14 +62,23 @@ The homepage opens at `http://127.0.0.1:8000/`. Click **Open GCM**.
 In the GCM console:
 
 1. Tick **I have permission to test this target.**
-2. Change the message for **Sample 1** to `user=guest;role` and click
-   **Fetch from target**.
+2. Keep **Sample 1** as `user=guest;role` and click **Fetch from target**.
 3. Change **Sample 2** to `user=admin;role` and click **Fetch from target**.
 4. For **Known plaintext**, choose `Sample 1` and enter `user=guest;role`.
 5. Click **Check authentication**, then **Nonce reuse**, then **Forge tag**.
+6. For **Verify URL**, keep `https://shadsyn.tech/crypto-lab/dashboard` and
+   the marker `Admin Vault`.
 
-To verify the forged admin page, set **Verify URL** to
-`http://127.0.0.1:8070/gcm/dashboard` and keep the marker `Admin Vault`.
+### Optional local fallback
+
+The local lab is still available:
+
+```bash
+./run_gcm_lab.sh          # serves http://127.0.0.1:8070/
+```
+
+For the local lab use `gcm-oracle-local.json` and the verify URL
+`http://127.0.0.1:8070/gcm/dashboard`.
 
 ---
 
@@ -105,7 +105,7 @@ python3 -m modecrypt.main gcm forge gcm-oracle.json \
   --samples samples.json \
   --known-index 0 --known-plaintext 'user=guest;role' \
   --payload '{"admin":1}' \
-  --verify-url http://127.0.0.1:8070/gcm/dashboard \
+  --verify-url https://shadsyn.tech/crypto-lab/dashboard \
   --authorized
 ```
 

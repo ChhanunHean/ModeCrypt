@@ -223,6 +223,7 @@ def run_forge(
             "forged_ciphertext": forged.ciphertext.hex(),
             "forged_tag": forged.tag.hex(),
             "forged_token": cookie,
+            "cookie_name": cookie_name,
             "oracle_accepted": analysis.accepted,
         }
         if verify_url:

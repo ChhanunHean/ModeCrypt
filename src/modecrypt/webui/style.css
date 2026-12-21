@@ -330,6 +330,11 @@ select:focus {
   word-break: break-all;
 }
 
+.token-row code.console-snippet {
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
 ul.evidence {
   margin: 10px 0 0;
   padding-left: 20px;

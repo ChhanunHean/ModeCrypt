@@ -242,6 +242,12 @@ target fields are editable in the CBC and GCM pages, so you can test your own
 authorized website without editing `oracle.json` — that file only provides the
 starting defaults.
 
+The default CBC config (`oracle.json`) points at
+`https://shadsyn.tech/cbc-lab/check`; the old external CBC target config is
+saved as `oracle-external.json`. For the CBC web console, copy a valid sample
+token from `https://shadsyn.tech/cbc-lab/sample` into the **Token** field, or
+let `run_cbc.sh` fetch it automatically.
+
 Run only one stage if you prefer:
 
 ```bash
@@ -388,18 +394,27 @@ module demonstrates both, including the **Forbidden Attack**, which recovers
 the GHASH key `H` from two messages that share a nonce and then forges a valid
 tag without knowing the AES key.
 
-A deliberately vulnerable local lab is included so the attacks can be shown
-safely:
+The default configuration (`gcm-oracle.json`) points at the authorized live lab
+at `https://shadsyn.tech/crypto-lab/`:
 
-```bash
-./run_gcm_lab.sh          # serves http://127.0.0.1:8070/
-```
+- sample endpoint: `https://shadsyn.tech/crypto-lab/sample?msg={msg}`
+- check endpoint: `https://shadsyn.tech/crypto-lab/check`
+- admin verification page: `https://shadsyn.tech/crypto-lab/dashboard`
 
 The lab reuses one nonce for every encryption and only compares the first two
 bytes of the authentication tag. In the web console (`./run_web.sh`), open the
 **GCM** card at `http://127.0.0.1:8000/gcm`.
 
-Command-line examples against the lab (`gcm-oracle.json` already points at it):
+A deliberately vulnerable local lab is also included as a fallback:
+
+```bash
+./run_gcm_lab.sh          # serves http://127.0.0.1:8070/
+```
+
+Use `gcm-oracle-local.json` instead of `gcm-oracle.json` to run against the
+local lab.
+
+Command-line examples against the live authorized lab:
 
 ```bash
 export PYTHONPATH=src
@@ -419,7 +434,7 @@ python3 -m modecrypt.main gcm nonce-reuse gcm-oracle.json --samples samples.json
 python3 -m modecrypt.main gcm forge gcm-oracle.json --samples samples.json \
   --known-index 0 --known-plaintext 'user=guest;role' \
   --payload '{"admin":1}' \
-  --verify-url http://127.0.0.1:8070/gcm/dashboard \
+  --verify-url https://shadsyn.tech/crypto-lab/dashboard \
   --authorized
 ```
 

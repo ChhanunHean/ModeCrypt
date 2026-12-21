@@ -240,7 +240,7 @@ PYTHONPATH=src python3 -m modecrypt.main cbc probe oracle.json \
 
 PYTHONPATH=src python3 -m modecrypt.main cbc forge oracle.json \
   --payload '{"admin":1}' \
-  --verify-url http://173.230.128.67:30707/dashboard \
+  --verify-url https://shadsyn.tech/cbc-lab/dashboard \
   --cookie-name vault_session \
   --verify-marker "Admin Vault" \
   --report cbc-attack-report.json \
@@ -262,22 +262,28 @@ PYTHONPATH=src python3 -m modecrypt.main cbc forge oracle.json \
 | `src/modecrypt/` | The tool's source code. You do not need to edit it to run the demo. |
 | `tests/` | Offline tests. They never contact the website. |
 
-`oracle.json` already points at the lab target. It looks like this:
+`oracle.json` already points at the authorized live CBC lab on ShadSyn. It
+looks like this:
 
 ```json
 {
-  "url": "http://173.230.128.67:30707/check",
+  "url": "https://shadsyn.tech/cbc-lab/check",
   "method": "POST",
   "token_location": "json",
   "token_name": "cookie",
   "token_encoding": "hex",
   "accepted_status": [200, 403],
-  "delay": 0.05,
-  "timeout": 30,
+  "delay": 0.0,
+  "timeout": 20,
   "retries": 2,
   "retry_backoff": 1.0
 }
 ```
+
+The old external lab configuration is saved in `oracle-external.json`. To get a
+valid sample token for the web **Token** field, open
+`https://shadsyn.tech/cbc-lab/sample` and copy the `"token"` value. The
+`run_cbc.sh` script fetches this token automatically.
 
 `timeout` is the seconds to wait for one request. `retries` is how many
 extra attempts are made after a network timeout or connection error, waiting
@@ -291,7 +297,7 @@ a padding answer, so the attack stops with an error instead of guessing.
 Edit the top of `run_cbc.sh`:
 
 ```bash
-TARGET="http://your-target"
+TARGET="https://shadsyn.tech/cbc-lab"
 ORACLE_FILE="oracle.json"
 PAYLOAD='{"admin":1}'
 COOKIE_NAME="vault_session"
