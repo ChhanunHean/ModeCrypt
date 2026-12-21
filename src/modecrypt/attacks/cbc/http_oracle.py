@@ -64,6 +64,8 @@ class HttpOracleConfig:
     rejected_markers: tuple[str, ...] = ()
     timeout: float = 10.0
     delay: float = 0.0
+    retries: int = 2
+    retry_backoff: float = 0.5
 
     def __post_init__(self) -> None:
         parsed = urlsplit(self.url)
@@ -94,6 +96,14 @@ class HttpOracleConfig:
             raise ValueError("timeout must be positive")
         if self.delay < 0:
             raise ValueError("delay must not be negative")
+        if (
+            not isinstance(self.retries, int)
+            or isinstance(self.retries, bool)
+            or self.retries < 0
+        ):
+            raise ValueError("retries must be a non-negative integer")
+        if self.retry_backoff < 0:
+            raise ValueError("retry_backoff must not be negative")
 
     @classmethod
     def from_mapping(cls, data: Mapping[str, object]) -> HttpOracleConfig:
@@ -114,6 +124,8 @@ class HttpOracleConfig:
             "rejected_markers",
             "timeout",
             "delay",
+            "retries",
+            "retry_backoff",
         }
         unknown = set(data) - known
         if unknown:
@@ -142,6 +154,8 @@ class HttpOracleConfig:
             rejected_markers=_string_tuple(data, "rejected_markers"),
             timeout=_number(data, "timeout", 10.0),
             delay=_number(data, "delay", 0.0),
+            retries=_integer(data, "retries", 2),
+            retry_backoff=_number(data, "retry_backoff", 0.5),
         )
 
     @classmethod
@@ -167,21 +181,36 @@ class HttpPaddingOracle:
         self.probes = 0
 
     def fetch(self, ciphertext: bytes) -> tuple[int, bytes]:
-        """Send one candidate token and return ``(status_code, body)``."""
+        """Send one candidate token and return ``(status_code, body)``.
+
+        Network timeouts and connection errors are retried ``retries`` times
+        with a short linear backoff. An error is never treated as a padding
+        verdict: if every attempt fails the error is raised so the attack
+        stops rather than guessing.
+        """
         token = _encode_token(ciphertext, self.config.token_encoding)
         request = self._build_request(token)
+        attempts = self.config.retries + 1
+        last_error: Exception | None = None
 
-        self.probes += 1
-        if self.config.delay:
-            time.sleep(self.config.delay)
+        for attempt in range(attempts):
+            self.probes += 1
+            if self.config.delay:
+                time.sleep(self.config.delay)
+            try:
+                with urlopen(request, timeout=self.config.timeout) as response:
+                    return response.status, response.read()
+            except HTTPError as error:
+                return error.code, error.read()
+            except (URLError, TimeoutError, OSError) as error:
+                last_error = error
+                if attempt + 1 < attempts:
+                    time.sleep(self.config.retry_backoff * (attempt + 1))
 
-        try:
-            with urlopen(request, timeout=self.config.timeout) as response:
-                return response.status, response.read()
-        except HTTPError as error:
-            return error.code, error.read()
-        except URLError as error:
-            raise OracleRequestError(f"request failed: {error.reason}") from error
+        reason = getattr(last_error, "reason", last_error)
+        raise OracleRequestError(
+            f"request failed after {attempts} attempts: {reason}"
+        ) from last_error
 
     def observe(self, ciphertext: bytes) -> OracleObservation:
         """Send one candidate token and classify the response."""
@@ -292,3 +321,10 @@ def _number(data: Mapping[str, object], key: str, default: float) -> float:
     if not isinstance(value, (int, float)) or isinstance(value, bool):
         raise TypeError(f"{key} must be a number")
     return float(value)
+
+
+def _integer(data: Mapping[str, object], key: str, default: int) -> int:
+    value = data.get(key, default)
+    if not isinstance(value, int) or isinstance(value, bool):
+        raise TypeError(f"{key} must be an integer")
+    return value

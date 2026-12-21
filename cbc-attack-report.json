@@ -4,7 +4,7 @@
   "mode": "CBC",
   "objective": "Regular user performs the admin-only action",
   "payload": "{\"admin\":1}",
-  "forged_token": "903819becaea6b5e07957c861a5df18d8cfc0debf88539b7d03b72cc1765d1d5",
+  "forged_token": "f643bb614b4fd9fd6fe621d5935249035225721dd7527723570893022b0f9d5a",
   "observed_evidence": [
     "forged 32-byte token from a 11-byte payload",
     "oracle endpoint returned HTTP 200",

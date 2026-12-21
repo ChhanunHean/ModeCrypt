@@ -218,6 +218,30 @@ select:focus {
 
 .btn.tiny { padding: 5px 10px; font-size: 0.78rem; }
 
+.topbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.back-home {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  text-decoration: none;
+}
+
+.back-home svg {
+  width: 14px;
+  height: 14px;
+}
+
+.back-home:hover {
+  border-color: #4a3a6b;
+  color: var(--text);
+}
+
 .pill {
   padding: 5px 12px;
   border-radius: 999px;
@@ -320,6 +344,7 @@ a { color: #8ecbff; }
 code { font-family: var(--mono); font-size: 0.9em; }
 
 @media (max-width: 640px) {
+  .topbar { flex-wrap: wrap; }
   .brand { font-size: 1.1rem; }
   .brand .sub { display: none; }
   .card { padding: 16px; }

@@ -65,6 +65,16 @@ class HttpOracleConfigTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "token_location"):
             json_config(token_location="path")
 
+    def test_retry_defaults_and_validation(self):
+        config = json_config()
+        self.assertEqual(config.retries, 2)
+        self.assertEqual(config.retry_backoff, 0.5)
+
+        with self.assertRaisesRegex(ValueError, "retries"):
+            json_config(retries=-1)
+        with self.assertRaisesRegex(ValueError, "retry_backoff"):
+            json_config(retry_backoff=-0.1)
+
 
 class HttpPaddingOracleTests(unittest.TestCase):
     def test_remote_use_requires_explicit_authorization(self):
@@ -107,12 +117,37 @@ class HttpPaddingOracleTests(unittest.TestCase):
         self.assertEqual(observation.status_code, 400)
 
     def test_network_failure_is_reported(self):
-        oracle = HttpPaddingOracle(json_config(), authorized=True)
+        oracle = HttpPaddingOracle(json_config(retries=0), authorized=True)
         with patch(
             "modecrypt.attacks.cbc.http_oracle.urlopen",
             side_effect=URLError("unreachable"),
         ), self.assertRaisesRegex(OracleRequestError, "unreachable"):
             oracle(b"\x00\x01")
+
+    def test_transient_timeout_is_retried(self):
+        oracle = HttpPaddingOracle(
+            json_config(retries=2, retry_backoff=0.0), authorized=True
+        )
+        with patch(
+            "modecrypt.attacks.cbc.http_oracle.urlopen",
+            side_effect=[TimeoutError("timed out"), FakeResponse(b"ok")],
+        ):
+            observation = oracle.observe(b"\x00\x01")
+
+        self.assertTrue(observation.accepted)
+        self.assertEqual(oracle.probes, 2)
+
+    def test_retries_are_exhausted_before_reporting_failure(self):
+        oracle = HttpPaddingOracle(
+            json_config(retries=2, retry_backoff=0.0), authorized=True
+        )
+        error = URLError("unreachable")
+        with patch(
+            "modecrypt.attacks.cbc.http_oracle.urlopen", side_effect=error
+        ), self.assertRaisesRegex(OracleRequestError, "after 3 attempts"):
+            oracle(b"\x00\x01")
+
+        self.assertEqual(oracle.probes, 3)
 
     def test_query_token_is_appended_without_dropping_existing_parameters(self):
         oracle = HttpPaddingOracle(

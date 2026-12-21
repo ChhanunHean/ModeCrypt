@@ -71,7 +71,10 @@ result.
 ./run_web.sh
 ```
 
-Your browser opens `http://127.0.0.1:8000/`. Then:
+Your browser opens the ModeCrypt homepage at `http://127.0.0.1:8000/`.
+The homepage shows four mode cards: **CBC** and **GCM** are available, and
+**ECB** and **CFB** are coming soon. Click **Open CBC** to enter the CBC
+console (use **Back to Home** to return). Then:
 
 1. Tick **I have permission to test this target.**
 2. Click **Check oracle** (about 10–30 seconds).
@@ -134,7 +137,7 @@ Item       Session token
 Mode       CBC
 Objective  Regular user performs the admin-only vault action
 Payload    {"admin":1}
-Workers    16
+Workers    8
 Probes     3162
 Oracle     HTTP 200
 Forged     d2cd3adf...3626
@@ -268,9 +271,18 @@ PYTHONPATH=src python3 -m modecrypt.main cbc forge oracle.json \
   "token_location": "json",
   "token_name": "cookie",
   "token_encoding": "hex",
-  "accepted_status": [200, 403]
+  "accepted_status": [200, 403],
+  "delay": 0.05,
+  "timeout": 30,
+  "retries": 2,
+  "retry_backoff": 1.0
 }
 ```
+
+`timeout` is the seconds to wait for one request. `retries` is how many
+extra attempts are made after a network timeout or connection error, waiting
+`retry_backoff` seconds longer each time. A failed request is never treated as
+a padding answer, so the attack stops with an error instead of guessing.
 
 ---
 
@@ -310,7 +322,9 @@ Expected: all tests pass.
 | Problem | Fix |
 |---|---|
 | `permission denied` | `chmod +x run_cbc.sh` |
-| `Connection refused` / timeout | The target is offline or the IP changed. |
+| `Connection refused` / timeout | The target may be offline, slow, or overloaded. Check it in a browser; raise `timeout` in `oracle.json` (e.g. 30) and keep `retries` at 2. |
+| `oracle query failed: request failed after 3 attempts` | The site did not answer within `timeout` even after retries. Wait a little and retry, or raise `timeout` in `oracle.json`. |
+| Many timeouts or very slow run | Lower **Workers** in the web page (or `--workers`) to 2–4. The tool keeps going through transient timeouts when retries are enabled. |
 | `command not found: python3` | Install Python 3.10+ or try `python`. |
 | `No module named modecrypt` | Run from the `ModeCrypt` folder; `run_cbc.sh` sets `PYTHONPATH` for you. |
 | `Verdict NO_ORACLE` | The site does not leak padding errors. Stop — the attack does not apply. |

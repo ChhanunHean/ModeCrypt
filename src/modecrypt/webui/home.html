@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="ModeCrypt — explore encryption modes and authorized cryptographic attack simulations.">
+  <title>ModeCrypt · Encryption Modes</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/home.css">
+</head>
+<body class="home-page">
+  <div class="home-shell">
+    <header class="home-topbar">
+      <a class="home-brand" href="/" aria-label="ModeCrypt home">
+        <span class="home-mark" aria-hidden="true">◈</span>
+        <span class="home-brand-copy">
+          <span class="home-brand-name">ModeCrypt</span>
+          <span class="home-brand-tag">Cryptographic Attack Lab</span>
+        </span>
+      </a>
+
+      <div class="home-meta">
+        <span class="home-env"><span class="home-env-dot" aria-hidden="true"></span> Local console</span>
+        <span class="home-version">v0.1</span>
+      </div>
+    </header>
+
+    <main class="home-main">
+      <section class="home-hero" aria-labelledby="home-title">
+        <p class="home-eyebrow">Encryption mode library</p>
+        <h1 id="home-title">Choose a mode to explore</h1>
+        <p class="home-lede">
+          Study how block cipher modes behave, where their weaknesses come from,
+          and how implementation mistakes turn into practical attacks.
+        </p>
+
+        <div class="home-stats" aria-label="Project status">
+          <span class="home-stat"><strong>2</strong> available</span>
+          <span class="home-stat-divider" aria-hidden="true"></span>
+          <span class="home-stat"><strong>2</strong> in development</span>
+          <span class="home-stat-divider" aria-hidden="true"></span>
+          <span class="home-stat home-stat-muted">Authorized testing only</span>
+        </div>
+      </section>
+
+      <section class="mode-grid" aria-label="Encryption modes">
+        <a class="mode-card mode-card-available" href="/cbc">
+          <div class="mode-card-head">
+            <span class="mode-icon mode-icon-cbc" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="7" width="7" height="10" rx="2"></rect>
+                <rect x="14" y="7" width="7" height="10" rx="2"></rect>
+                <path d="M10 12h4"></path>
+              </svg>
+            </span>
+            <span class="mode-status mode-status-available">
+              <span class="mode-status-dot" aria-hidden="true"></span>
+              Available
+            </span>
+          </div>
+
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <h2>CBC</h2>
+              <span class="mode-tag">Padding oracle</span>
+            </div>
+            <p class="mode-name">Cipher Block Chaining</p>
+            <p class="mode-description">
+              Detect padding oracles, recover plaintext, and forge a verified
+              admin session token in the live CBC console.
+            </p>
+          </div>
+
+          <div class="mode-card-foot">
+            <span class="mode-action">Open CBC</span>
+            <span class="mode-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <a class="mode-card mode-card-available" href="/gcm">
+          <div class="mode-card-head">
+            <span class="mode-icon mode-icon-gcm" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3 4.5 6v5.4c0 4.4 3.1 7.7 7.5 9.6 4.4-1.9 7.5-5.2 7.5-9.6V6L12 3Z"></path>
+                <path d="m9 12 2 2 4-4"></path>
+              </svg>
+            </span>
+            <span class="mode-status mode-status-available">
+              <span class="mode-status-dot" aria-hidden="true"></span>
+              Available
+            </span>
+          </div>
+
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <h2>GCM</h2>
+              <span class="mode-tag">Nonce reuse</span>
+            </div>
+            <p class="mode-name">Galois/Counter Mode</p>
+            <p class="mode-description">
+              Test tag verification, detect nonce reuse, recover plaintext and
+              forge authenticated messages in the GCM console.
+            </p>
+          </div>
+
+          <div class="mode-card-foot">
+            <span class="mode-action">Open GCM</span>
+            <span class="mode-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <div class="mode-card mode-card-locked" aria-disabled="true">
+          <div class="mode-card-head">
+            <span class="mode-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="4" y="4" width="6" height="6" rx="1"></rect>
+                <rect x="14" y="4" width="6" height="6" rx="1"></rect>
+                <rect x="4" y="14" width="6" height="6" rx="1"></rect>
+                <rect x="14" y="14" width="6" height="6" rx="1"></rect>
+              </svg>
+            </span>
+            <span class="mode-status mode-status-soon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+              Coming soon
+            </span>
+          </div>
+
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <h2>ECB</h2>
+              <span class="mode-tag">Patterns</span>
+            </div>
+            <p class="mode-name">Electronic Codebook</p>
+            <p class="mode-description">
+              Examine repeated ciphertext blocks and the plaintext structure
+              that deterministic encryption can reveal.
+            </p>
+          </div>
+
+          <div class="mode-card-foot">
+            <span class="mode-action mode-action-muted">Not available yet</span>
+            <span class="mode-lock" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="mode-card mode-card-locked" aria-disabled="true">
+          <div class="mode-card-head">
+            <span class="mode-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 8h9a4 4 0 0 1 0 8H8"></path>
+                <path d="m7 12-3 4 3 4"></path>
+                <path d="M20 16h-9a4 4 0 0 1 0-8h5"></path>
+                <path d="m17 4 3 4-3 4"></path>
+              </svg>
+            </span>
+            <span class="mode-status mode-status-soon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+              Coming soon
+            </span>
+          </div>
+
+          <div class="mode-card-body">
+            <div class="mode-title-row">
+              <h2>CFB</h2>
+              <span class="mode-tag">Malleability</span>
+            </div>
+            <p class="mode-name">Cipher Feedback</p>
+            <p class="mode-description">
+              Study ciphertext malleability and the effect of controlled
+              bit-flipping on decrypted plaintext.
+            </p>
+          </div>
+
+          <div class="mode-card-foot">
+            <span class="mode-action mode-action-muted">Not available yet</span>
+            <span class="mode-lock" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
+                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+              </svg>
+            </span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="home-footer">
+      <p>Only test systems you own or have explicit written permission to assess.</p>
+      <p class="home-footer-muted">ModeCrypt · Educational cryptography toolkit</p>
+    </footer>
+  </div>
+</body>
+</html>

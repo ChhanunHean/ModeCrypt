@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ModeCrypt · GCM Console</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/gcm.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark">◈</span>
+        <span>ModeCrypt</span>
+        <span class="sub">GCM analysis console</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn tiny ghost back-home" href="/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m11 18-6-6 6-6"></path>
+          </svg>
+          Back to Home
+        </a>
+        <span id="status-pill" class="pill idle">Idle</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="row space">
+        <h2>Target</h2>
+        <span id="target-summary" class="mono badge">loading…</span>
+      </div>
+      <p class="muted small">
+        Defaults come from <code>gcm-oracle.json</code>. Edit them to test any
+        GCM endpoint you are authorized to assess. The endpoint must answer
+        differently for accepted and rejected messages.
+      </p>
+
+      <label class="field">
+        <span>GCM check endpoint URL</span>
+        <input id="oracle-url" class="mono" autocomplete="off"
+               placeholder="http://127.0.0.1:8070/gcm/check">
+      </label>
+
+      <div class="grid">
+        <label class="field">
+          <span>Method</span>
+          <select id="method">
+            <option value="POST">POST</option>
+            <option value="GET">GET</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Encoding</span>
+          <select id="encoding">
+            <option value="hex">hex</option>
+            <option value="base64">base64</option>
+            <option value="base64url">base64url</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Nonce field</span>
+          <input id="nonce-field" class="mono" value="nonce">
+        </label>
+        <label class="field">
+          <span>Ciphertext field</span>
+          <input id="ciphertext-field" class="mono" value="ciphertext">
+        </label>
+        <label class="field">
+          <span>Tag field</span>
+          <input id="tag-field" class="mono" value="tag">
+        </label>
+        <label class="field">
+          <span>AAD field</span>
+          <input id="aad-field" class="mono" value="aad">
+        </label>
+        <label class="field">
+          <span>Accepted status codes</span>
+          <input id="accepted-status" class="mono" placeholder="200">
+        </label>
+        <label class="field">
+          <span>Timeout (seconds)</span>
+          <input id="timeout" type="number" min="1" max="180" value="10">
+        </label>
+        <label class="field">
+          <span>Retries per request</span>
+          <input id="retries" type="number" min="0" max="10" value="2">
+        </label>
+        <label class="field">
+          <span>Sample URL (optional, <code>{msg}</code> allowed)</span>
+          <input id="sample-url" class="mono" placeholder="http://127.0.0.1:8070/gcm/encrypt?msg={msg}">
+        </label>
+      </div>
+
+      <div class="row" style="margin-top: 14px;">
+        <button id="reload-config" type="button" class="btn tiny ghost">Reload from gcm-oracle.json</button>
+        <span id="config-note" class="muted small"></span>
+      </div>
+
+      <p class="notice">
+        Only test a system you own or have explicit written permission to assess.
+      </p>
+    </section>
+
+    <section class="card">
+      <h2>Samples</h2>
+      <p class="muted small">
+        Samples are nonce + ciphertext + tag (+ optional AAD). An attacker sees
+        these in normal traffic; the key stays secret. Two samples with the same
+        nonce enable the nonce-reuse and Forbidden attacks.
+      </p>
+
+      <div id="sample-1" class="sample-block">
+        <div class="row space">
+          <h3>Sample 1</h3>
+          <div class="row">
+            <input id="sample-1-msg" class="mono sample-msg" value="user=guest;role" placeholder="message to encrypt">
+            <button id="sample-1-fetch" type="button" class="btn tiny ghost">Fetch from target</button>
+          </div>
+        </div>
+        <div class="grid">
+          <label class="field"><span>Nonce</span><input id="sample-1-nonce" class="mono" autocomplete="off"></label>
+          <label class="field"><span>Ciphertext</span><input id="sample-1-ciphertext" class="mono" autocomplete="off"></label>
+          <label class="field"><span>Tag</span><input id="sample-1-tag" class="mono" autocomplete="off"></label>
+          <label class="field"><span>AAD (optional)</span><input id="sample-1-aad" class="mono" autocomplete="off"></label>
+        </div>
+      </div>
+
+      <div id="sample-2" class="sample-block">
+        <div class="row space">
+          <h3>Sample 2</h3>
+          <div class="row">
+            <input id="sample-2-msg" class="mono sample-msg" value="user=admin;role" placeholder="message to encrypt">
+            <button id="sample-2-fetch" type="button" class="btn tiny ghost">Fetch from target</button>
+          </div>
+        </div>
+        <div class="grid">
+          <label class="field"><span>Nonce</span><input id="sample-2-nonce" class="mono" autocomplete="off"></label>
+          <label class="field"><span>Ciphertext</span><input id="sample-2-ciphertext" class="mono" autocomplete="off"></label>
+          <label class="field"><span>Tag</span><input id="sample-2-tag" class="mono" autocomplete="off"></label>
+          <label class="field"><span>AAD (optional)</span><input id="sample-2-aad" class="mono" autocomplete="off"></label>
+        </div>
+      </div>
+
+      <div class="grid">
+        <label class="field">
+          <span>Known plaintext belongs to</span>
+          <select id="known-index">
+            <option value="">none</option>
+            <option value="0">Sample 1</option>
+            <option value="1">Sample 2</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Known plaintext</span>
+          <input id="known-plaintext" class="mono" placeholder="user=guest;role">
+        </label>
+        <label class="field">
+          <span>Known plaintext encoding</span>
+          <select id="known-encoding">
+            <option value="text">text</option>
+            <option value="hex">hex</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>Run an analysis</h2>
+
+      <div class="grid">
+        <label class="field">
+          <span>Payload to forge (optional)</span>
+          <input id="payload" class="mono" value='{"admin":1}'>
+        </label>
+        <label class="field">
+          <span>Verify URL (optional)</span>
+          <input id="verify-url" class="mono" placeholder="http://127.0.0.1:8070/gcm/dashboard">
+        </label>
+        <label class="field">
+          <span>Cookie name</span>
+          <input id="cookie-name" class="mono" value="gcm_session">
+        </label>
+        <label class="field">
+          <span>Verify marker (optional)</span>
+          <input id="verify-marker" class="mono" value="Admin Vault">
+        </label>
+        <label class="field">
+          <span>Expected verify status</span>
+          <input id="verify-status" type="number" min="100" max="599" value="200">
+        </label>
+      </div>
+
+      <label class="check">
+        <input id="authorized" type="checkbox">
+        <span>I have permission to test this target.</span>
+      </label>
+
+      <div class="row">
+        <button id="auth-btn" class="btn secondary" disabled>Check authentication</button>
+        <button id="nonce-btn" class="btn secondary" disabled>Nonce reuse</button>
+        <button id="forge-btn" class="btn primary" disabled>Forge tag</button>
+      </div>
+    </section>
+
+    <section id="progress-card" class="card hidden">
+      <div class="row space">
+        <h2 id="phase">Working…</h2>
+        <span id="progress-text" class="mono muted">0%</span>
+      </div>
+      <div class="bar"><div id="bar-fill"></div></div>
+      <p id="progress-message" class="muted small"></p>
+    </section>
+
+    <section id="result-card" class="card hidden">
+      <div class="row space">
+        <h2>Result</h2>
+        <span id="outcome" class="pill"></span>
+      </div>
+      <div id="result-body"></div>
+    </section>
+
+    <section class="card">
+      <div class="row space">
+        <h2>Activity log</h2>
+        <button id="clear-log" class="btn tiny ghost">Clear</button>
+      </div>
+      <pre id="log" class="log">Ready. Configure the target and click a button to begin.</pre>
+    </section>
+  </div>
+
+  <script src="/static/gcm.js"></script>
+</body>
+</html>
