@@ -72,9 +72,9 @@ result.
 ```
 
 Your browser opens the ModeCrypt homepage at `http://127.0.0.1:8000/`.
-The homepage shows four mode cards: **CBC** and **GCM** are available, and
-**ECB** and **CFB** are coming soon. Click **Open CBC** to enter the CBC
-console (use **Back to Home** to return). Then:
+The homepage shows four available mode cards: **CBC**, **GCM**, **ECB**, and
+**CFB**. Click **Open CBC** to enter the CBC console (use **Back to Home** to
+return). Then:
 
 1. Tick **I have permission to test this target.**
 2. Click **Check oracle** (about 10–30 seconds).

@@ -35,9 +35,7 @@
         </p>
 
         <div class="home-stats" aria-label="Project status">
-          <span class="home-stat"><strong>2</strong> available</span>
-          <span class="home-stat-divider" aria-hidden="true"></span>
-          <span class="home-stat"><strong>2</strong> in development</span>
+          <span class="home-stat"><strong>4</strong> available</span>
           <span class="home-stat-divider" aria-hidden="true"></span>
           <span class="home-stat home-stat-muted">Authorized testing only</span>
         </div>
@@ -119,9 +117,9 @@
           </div>
         </a>
 
-        <div class="mode-card mode-card-locked" aria-disabled="true">
+        <a class="mode-card mode-card-available" href="/ecb">
           <div class="mode-card-head">
-            <span class="mode-icon" aria-hidden="true">
+            <span class="mode-icon mode-icon-ecb" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <rect x="4" y="4" width="6" height="6" rx="1"></rect>
                 <rect x="14" y="4" width="6" height="6" rx="1"></rect>
@@ -129,12 +127,9 @@
                 <rect x="14" y="14" width="6" height="6" rx="1"></rect>
               </svg>
             </span>
-            <span class="mode-status mode-status-soon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
-                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-              </svg>
-              Coming soon
+            <span class="mode-status mode-status-available">
+              <span class="mode-status-dot" aria-hidden="true"></span>
+              Available
             </span>
           </div>
 
@@ -145,25 +140,25 @@
             </div>
             <p class="mode-name">Electronic Codebook</p>
             <p class="mode-description">
-              Examine repeated ciphertext blocks and the plaintext structure
-              that deterministic encryption can reveal.
+              Detect repeated blocks, recover secrets byte by byte, and forge a
+              role token in the ECB console.
             </p>
           </div>
 
           <div class="mode-card-foot">
-            <span class="mode-action mode-action-muted">Not available yet</span>
-            <span class="mode-lock" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
-                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            <span class="mode-action">Open ECB</span>
+            <span class="mode-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
               </svg>
             </span>
           </div>
-        </div>
+        </a>
 
-        <div class="mode-card mode-card-locked" aria-disabled="true">
+        <a class="mode-card mode-card-available" href="/cfb">
           <div class="mode-card-head">
-            <span class="mode-icon" aria-hidden="true">
+            <span class="mode-icon mode-icon-cfb" aria-hidden="true">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M4 8h9a4 4 0 0 1 0 8H8"></path>
                 <path d="m7 12-3 4 3 4"></path>
@@ -171,12 +166,9 @@
                 <path d="m17 4 3 4-3 4"></path>
               </svg>
             </span>
-            <span class="mode-status mode-status-soon">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
-                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
-              </svg>
-              Coming soon
+            <span class="mode-status mode-status-available">
+              <span class="mode-status-dot" aria-hidden="true"></span>
+              Available
             </span>
           </div>
 
@@ -187,21 +179,21 @@
             </div>
             <p class="mode-name">Cipher Feedback</p>
             <p class="mode-description">
-              Study ciphertext malleability and the effect of controlled
-              bit-flipping on decrypted plaintext.
+              Study ciphertext malleability, flip bytes predictably, and test
+              authenticated protection in the CFB console.
             </p>
           </div>
 
           <div class="mode-card-foot">
-            <span class="mode-action mode-action-muted">Not available yet</span>
-            <span class="mode-lock" aria-hidden="true">
-              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-                <rect x="5" y="10" width="14" height="10" rx="2"></rect>
-                <path d="M8 10V7a4 4 0 0 1 8 0v3"></path>
+            <span class="mode-action">Open CFB</span>
+            <span class="mode-arrow" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M5 12h14"></path>
+                <path d="m13 6 6 6-6 6"></path>
               </svg>
             </span>
           </div>
-        </div>
+        </a>
       </section>
     </main>
 

@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ModeCrypt · CFB Console</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/gcm.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark">◈</span>
+        <span>ModeCrypt</span>
+        <span class="sub">CFB analysis console</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn tiny ghost back-home" href="/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m11 18-6-6 6-6"></path>
+          </svg>
+          Back to Home
+        </a>
+        <span id="status-pill" class="pill idle">Idle</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="row space">
+        <h2>CFB · Cipher Feedback</h2>
+        <span class="badge">Local lab</span>
+      </div>
+      <p class="muted small">
+        Without authentication, CFB is malleable: changing a ciphertext byte
+        flips the corresponding plaintext byte predictably and corrupts the next
+        block. These actions use in-process CFB token oracles inside the local
+        console.
+      </p>
+      <label class="check" style="margin-bottom: 0;">
+        <input id="authorized" type="checkbox">
+        <span>I understand this is an authorized local lab and will only test systems I own or have permission to assess.</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>1 · Bit-flip token forgery</h2>
+      <p class="muted small">
+        The local oracle encrypts <code>user=&lt;name&gt;&amp;admin=0</code> with
+        CFB. Flipping the last ciphertext byte changes <code>admin=0</code> to
+        <code>admin=1</code> without the key.
+      </p>
+      <div class="grid">
+        <label class="field">
+          <span>Username</span>
+          <input id="forge-username" class="mono" value="guest">
+        </label>
+      </div>
+      <div class="row">
+        <button id="forge-btn" class="btn primary" disabled>Forge admin token</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Malleability analysis</h2>
+      <p class="muted small">
+        Encrypts the plaintext with CFB, flips one ciphertext bit, and reports
+        the predicted change plus collateral corruption in the next block.
+      </p>
+      <div class="grid">
+        <label class="field">
+          <span>Plaintext</span>
+          <input id="analyze-plaintext" class="mono" value="AAAAAAAAAAAAAAAABBBBBBBBBBBBBBBBCCCCCCCCCCCCCCCC">
+        </label>
+        <label class="field">
+          <span>Flip byte index</span>
+          <input id="analyze-index" type="number" min="0" value="2">
+        </label>
+        <label class="field">
+          <span>XOR mask</span>
+          <input id="analyze-mask" class="mono" value="0x01" placeholder="0x01">
+        </label>
+      </div>
+      <div class="row">
+        <button id="analyze-btn" class="btn secondary" disabled>Analyze bit flip</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3 · Authenticated CFB protection</h2>
+      <p class="muted small">
+        The fixed oracle adds an HMAC over the token. The same bit flip is
+        attempted and should be rejected before decryption.
+      </p>
+      <div class="grid">
+        <label class="field">
+          <span>Username</span>
+          <input id="auth-username" class="mono" value="guest">
+        </label>
+      </div>
+      <div class="row">
+        <button id="auth-btn" class="btn secondary" disabled>Test tamper rejection</button>
+      </div>
+    </section>
+
+    <section id="result-card" class="card hidden">
+      <div class="row space">
+        <h2>Result</h2>
+        <span id="outcome" class="pill"></span>
+      </div>
+      <div id="result-body"></div>
+    </section>
+
+    <section class="card">
+      <div class="row space">
+        <h2>Activity log</h2>
+        <button id="clear-log" class="btn tiny ghost">Clear</button>
+      </div>
+      <pre id="log" class="log">Ready. Tick the permission box and choose a CFB action.</pre>
+    </section>
+  </div>
+
+  <script src="/static/cfb.js"></script>
+</body>
+</html>

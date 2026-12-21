@@ -236,9 +236,9 @@ Prefer a browser? The local web console shows live progress and results:
 
 It opens `http://127.0.0.1:8000/` at the mode homepage, runs only on your
 machine, and writes the same `cbc-attack-report.json`. The homepage shows four
-encryption-mode cards (CBC is available; GCM, ECB, and CFB are coming soon).
-Click **Open CBC** to enter the console; **Back to Home** returns to the
-homepage. The target fields are editable in the page, so you can test your own
+available encryption-mode cards: **CBC**, **GCM**, **ECB**, and **CFB**. Click
+any card to enter its console; **Back to Home** returns to the homepage. The
+target fields are editable in the CBC and GCM pages, so you can test your own
 authorized website without editing `oracle.json` — that file only provides the
 starting defaults.
 
@@ -434,6 +434,21 @@ The current Forbidden Attack implementation supports one-block ciphertexts
 The GCM primitives are pure Python and are validated against NIST test vectors
 in `tests/test_gcm_crypto.py`.
 
+### ECB and CFB web labs
+
+The web console also exposes the teammate-built ECB and CFB modules:
+
+- **ECB (`/ecb`)** — detect repeated ciphertext blocks, run byte-at-a-time
+  secret recovery (with or without an unknown random prefix), and perform
+  cut-and-paste role forgery using local ECB oracles.
+- **CFB (`/cfb`)** — flip a ciphertext byte to turn `admin=0` into `admin=1`,
+  analyze the predictable byte flip and next-block corruption, and verify that
+  an HMAC-protected CFB token rejects tampering.
+
+Both pages run locally in the web console with an authorization checkbox. The
+ECB and CFB modules use `pycryptodome` (listed in `pyproject.toml`); install it
+with `python3 -m pip install -e .` if needed.
+
 ### Run tests
 
 ```bash
@@ -490,8 +505,8 @@ git checkout -b feature/cbc-padding-oracle
 - [x] Implement the CBC attack module.
 - [x] Implement the GCM attack modules.
 - [ ] Implement the CTR attack module.
-- [ ] Implement the ECB attack module.
-- [ ] Implement the CFB attack module.
+- [x] Implement the ECB attack module.
+- [x] Implement the CFB attack module.
 - [ ] Implement the OFB attack module.
 - [ ] Develop the command-line interface.
 - [x] Add automated tests.

@@ -82,9 +82,124 @@ class WebConsoleTests(unittest.TestCase):
         self.assertNotIn("OFB", text)
         self.assertIn('href="/cbc"', text)
         self.assertIn('href="/gcm"', text)
-        self.assertEqual(text.count('class="mode-card mode-card-available"'), 2)
-        self.assertEqual(text.count('class="mode-card mode-card-locked"'), 2)
-        self.assertEqual(text.count('aria-disabled="true"'), 2)
+        self.assertIn('href="/ecb"', text)
+        self.assertIn('href="/cfb"', text)
+        self.assertEqual(text.count('class="mode-card mode-card-available"'), 4)
+        self.assertEqual(text.count('class="mode-card mode-card-locked"'), 0)
+        self.assertEqual(text.count('aria-disabled="true"'), 0)
+
+    def test_ecb_console_is_served_at_ecb(self):
+        status, body = self.request("GET", "/ecb")
+        self.assertEqual(status, 200)
+        text = body.decode("utf-8")
+        self.assertIn("ECB analysis console", text)
+        self.assertIn("Back to Home", text)
+        self.assertIn('href="/"', text)
+
+    def test_cfb_console_is_served_at_cfb(self):
+        status, body = self.request("GET", "/cfb")
+        self.assertEqual(status, 200)
+        text = body.decode("utf-8")
+        self.assertIn("CFB analysis console", text)
+        self.assertIn("Back to Home", text)
+        self.assertIn('href="/"', text)
+
+    def test_ecb_detect_action(self):
+        repeated = "00112233445566778899aabbccddeeff" * 4
+        status, body = self.request(
+            "POST",
+            "/api/ecb/detect",
+            body=json.dumps({"authorized": True, "ciphertext_hex": repeated}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        result = json.loads(body)
+        self.assertEqual(result["mode"], "ECB")
+        self.assertEqual(result["outcome"], "SUCCESS")
+        self.assertGreater(result["details"]["duplicate_blocks"], 0)
+
+    def test_ecb_recover_action(self):
+        status, body = self.request(
+            "POST",
+            "/api/ecb/recover",
+            body=json.dumps({"authorized": True, "secret": "abc123", "prefixed": False}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        result = json.loads(body)
+        self.assertEqual(result["outcome"], "SUCCESS")
+        self.assertEqual(result["details"]["recovered"], "abc123")
+
+    def test_ecb_forge_action(self):
+        status, body = self.request(
+            "POST",
+            "/api/ecb/forge",
+            body=json.dumps({"authorized": True, "target_role": "admin"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        result = json.loads(body)
+        self.assertEqual(result["outcome"], "SUCCESS")
+        self.assertEqual(result["details"]["fields"]["role"], "admin")
+
+    def test_cfb_forge_action(self):
+        status, body = self.request(
+            "POST",
+            "/api/cfb/forge",
+            body=json.dumps({"authorized": True, "username": "guest"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        result = json.loads(body)
+        self.assertEqual(result["outcome"], "SUCCESS")
+        self.assertIs(result["details"]["admin_before"], False)
+        self.assertIs(result["details"]["admin_after"], True)
+
+    def test_cfb_analyze_action(self):
+        status, body = self.request(
+            "POST",
+            "/api/cfb/analyze",
+            body=json.dumps(
+                {"authorized": True, "plaintext": "A" * 16 + "B" * 16 + "C" * 16, "flip_index": 2}
+            ),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        result = json.loads(body)
+        self.assertEqual(result["outcome"], "SUCCESS")
+        self.assertGreater(result["details"]["next_block_corrupted_bytes"], 0)
+
+    def test_cfb_auth_action(self):
+        status, body = self.request(
+            "POST",
+            "/api/cfb/auth",
+            body=json.dumps({"authorized": True, "username": "guest"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 200)
+        result = json.loads(body)
+        self.assertEqual(result["outcome"], "SUCCESS")
+        self.assertIs(result["details"]["rejected"], True)
+
+    def test_lab_action_requires_authorization(self):
+        status, body = self.request(
+            "POST",
+            "/api/cfb/forge",
+            body=json.dumps({"username": "guest"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 403)
+        self.assertIn("authorization", json.loads(body)["error"])
+
+    def test_ecb_detect_rejects_invalid_hex(self):
+        status, body = self.request(
+            "POST",
+            "/api/ecb/detect",
+            body=json.dumps({"authorized": True, "ciphertext_hex": "zzzz"}),
+            headers={"Content-Type": "application/json"},
+        )
+        self.assertEqual(status, 400)
+        self.assertIn("hex", json.loads(body)["error"])
 
     def test_gcm_console_is_served_at_gcm(self):
         status, body = self.request("GET", "/gcm")

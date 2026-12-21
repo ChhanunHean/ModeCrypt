@@ -302,7 +302,9 @@
 }
 
 .mode-icon-cbc,
-.mode-icon-gcm {
+.mode-icon-gcm,
+.mode-icon-ecb,
+.mode-icon-cfb {
   border-color: #57358c;
   background:
     linear-gradient(145deg, rgb(176 108 255 / 25%), rgb(124 58 237 / 8%)),

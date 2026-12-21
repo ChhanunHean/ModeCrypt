@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ModeCrypt · ECB Console</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/gcm.css">
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div class="brand">
+        <span class="mark">◈</span>
+        <span>ModeCrypt</span>
+        <span class="sub">ECB analysis console</span>
+      </div>
+      <div class="topbar-actions">
+        <a class="btn tiny ghost back-home" href="/">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M19 12H5"></path>
+            <path d="m11 18-6-6 6-6"></path>
+          </svg>
+          Back to Home
+        </a>
+        <span id="status-pill" class="pill idle">Idle</span>
+      </div>
+    </header>
+
+    <section class="card">
+      <div class="row space">
+        <h2>ECB · Electronic Codebook</h2>
+        <span class="badge">Local lab</span>
+      </div>
+      <p class="muted small">
+        ECB encrypts each 16-byte block independently, so identical plaintext
+        blocks produce identical ciphertext blocks. These actions run against
+        in-process oracles inside the local console; no remote target is needed.
+      </p>
+      <label class="check" style="margin-bottom: 0;">
+        <input id="authorized" type="checkbox">
+        <span>I understand this is an authorized local lab and will only test systems I own or have permission to assess.</span>
+      </label>
+    </section>
+
+    <section class="card">
+      <h2>1 · Detect repeated blocks</h2>
+      <p class="muted small">
+        Paste ciphertext as hex. Repeating 16-byte blocks are the ECB tell-tale.
+        A positive result is a strong candidate, not absolute proof.
+      </p>
+      <label class="field">
+        <span>Ciphertext (hex)</span>
+        <textarea id="detect-hex" rows="3">00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff</textarea>
+      </label>
+      <div class="row">
+        <button id="detect-btn" class="btn secondary" disabled>Detect ECB</button>
+        <span class="muted small" style="margin: 0;">Scans 16-byte and 8-byte block sizes.</span>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>2 · Byte-at-a-time secret recovery</h2>
+      <p class="muted small">
+        Demonstrates the classic ECB chosen-plaintext attack: a secret is
+        appended after attacker input, and repeating blocks reveal it one byte
+        at a time.
+      </p>
+      <div class="grid">
+        <label class="field">
+          <span>Secret to hide in the local oracle</span>
+          <input id="recover-secret" class="mono" value="flag{ecb_is_not_semantically_secure}">
+        </label>
+      </div>
+      <label class="check">
+        <input id="recover-prefixed" type="checkbox">
+        <span>Use an unknown random prefix (harder variant)</span>
+      </label>
+      <div class="row">
+        <button id="recover-btn" class="btn secondary" disabled>Recover secret</button>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>3 · Cut-and-paste role forgery</h2>
+      <p class="muted small">
+        A profile token is encrypted with ECB. By splicing a block that
+        decrypts to a chosen role, a normal user becomes an admin without the key.
+      </p>
+      <div class="grid">
+        <label class="field">
+          <span>Target role</span>
+          <input id="forge-role" class="mono" value="admin">
+        </label>
+      </div>
+      <div class="row">
+        <button id="forge-btn" class="btn primary" disabled>Forge role token</button>
+      </div>
+    </section>
+
+    <section id="result-card" class="card hidden">
+      <div class="row space">
+        <h2>Result</h2>
+        <span id="outcome" class="pill"></span>
+      </div>
+      <div id="result-body"></div>
+    </section>
+
+    <section class="card">
+      <div class="row space">
+        <h2>Activity log</h2>
+        <button id="clear-log" class="btn tiny ghost">Clear</button>
+      </div>
+      <pre id="log" class="log">Ready. Tick the permission box and choose an ECB action.</pre>
+    </section>
+  </div>
+
+  <script src="/static/ecb.js"></script>
+</body>
+</html>

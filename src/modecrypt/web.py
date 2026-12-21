@@ -340,6 +340,323 @@ def _run_forge(job: Job, request: dict[str, object]) -> None:
     job.log(f"Outcome: {outcome}")
 
 
+def _lab_int(value: object, *, name: str, default: int | None = None) -> int:
+    if value is None or value == "":
+        if default is None:
+            raise ValueError(f"{name} is required")
+        return default
+    if isinstance(value, bool):
+        raise ValueError(f"{name} must be an integer")
+    if isinstance(value, int):
+        return value
+    text = str(value).strip()
+    try:
+        return int(text, 0)
+    except ValueError:
+        try:
+            return int(text, 10)
+        except ValueError as error:
+            raise ValueError(f"{name} must be an integer") from error
+
+
+def _ecb_detect(data: dict[str, object]) -> dict[str, object]:
+    from modecrypt.attacks.ecb.detect import best_candidate, classify, detect_ecb
+
+    raw = data.get("ciphertext_hex", data.get("hex"))
+    if not isinstance(raw, str) or not raw.strip():
+        raise ValueError("enter a ciphertext as hex")
+    cleaned = "".join(raw.split())
+    if cleaned[:2].lower() == "0x":
+        cleaned = cleaned[2:]
+    try:
+        ciphertext = bytes.fromhex(cleaned)
+    except ValueError as error:
+        raise ValueError("ciphertext must be valid hex") from error
+    if not ciphertext:
+        raise ValueError("ciphertext must not be empty")
+
+    results = detect_ecb(ciphertext)
+    best = best_candidate(results)
+    chosen = best if best is not None else (results[0] if results else None)
+    objective = "Identify ECB mode from repeated ciphertext blocks"
+
+    if chosen is None:
+        return {
+            "mode": "ECB",
+            "action": "detect",
+            "outcome": "UNVERIFIED",
+            "objective": objective,
+            "evidence": [
+                "ciphertext length is not a multiple of a common block size (16 or 8)"
+            ],
+            "details": {"verdict": "INCONCLUSIVE", "all_results": []},
+        }
+
+    verdict = classify(chosen)
+    outcome = "SUCCESS" if best is not None else "UNVERIFIED"
+    evidence = [
+        f"{chosen['duplicate_blocks']} duplicate of {chosen['total_blocks']} "
+        f"blocks at block size {chosen['block_size']} "
+        f"(score {chosen['score']:.3f})"
+    ]
+    if best is None:
+        evidence.append("no repeated blocks observed; this does not rule out ECB")
+    return {
+        "mode": "ECB",
+        "action": "detect",
+        "outcome": outcome,
+        "objective": objective,
+        "evidence": evidence,
+        "details": {
+            "block_size": chosen["block_size"],
+            "total_blocks": chosen["total_blocks"],
+            "duplicate_blocks": chosen["duplicate_blocks"],
+            "score": chosen["score"],
+            "repeated": chosen["repeated"],
+            "verdict": verdict,
+            "all_results": results,
+        },
+    }
+
+
+def _ecb_recover(data: dict[str, object]) -> dict[str, object]:
+    from modecrypt.attacks.ecb.byte_at_a_time import (
+        find_block_size_and_extra_len,
+        find_prefix_len,
+        recover_secret,
+    )
+    from modecrypt.attacks.ecb.cli import DEFAULT_RECOVER_SECRET
+    from modecrypt.attacks.ecb.oracle import ECBOracle, PrefixedECBOracle
+
+    secret_text = data.get("secret")
+    if secret_text is None:
+        secret_text = DEFAULT_RECOVER_SECRET
+    if not isinstance(secret_text, str) or not secret_text:
+        raise ValueError("secret must be a non-empty string")
+    raw = secret_text.encode("utf-8")
+    if len(raw) > 256:
+        raise ValueError("secret must be at most 256 bytes")
+    prefixed = bool(data.get("prefixed"))
+
+    if prefixed:
+        oracle = PrefixedECBOracle(raw)
+        block_size, extra_len = find_block_size_and_extra_len(oracle)
+        prefix_len = find_prefix_len(oracle, block_size)
+        recovered = recover_secret(oracle, prefix_len=prefix_len)
+        oracle_name = "PrefixedECBOracle (random prefix)"
+    else:
+        oracle = ECBOracle(raw)
+        block_size, extra_len = find_block_size_and_extra_len(oracle)
+        prefix_len = None
+        recovered = recover_secret(oracle)
+        oracle_name = "ECBOracle"
+
+    match = recovered == raw
+    evidence = [
+        f"oracle: {oracle_name}",
+        f"detected block size: {block_size}",
+        f"recovered {len(recovered)} bytes; match={match}",
+    ]
+    if prefix_len is not None:
+        evidence.insert(1, f"detected prefix length: {prefix_len}")
+    details: dict[str, object] = {
+        "oracle": oracle_name,
+        "block_size": block_size,
+        "extra_len": extra_len,
+        "prefix_len": prefix_len,
+        "secret": secret_text,
+        "recovered": recovered.decode("utf-8", errors="replace"),
+        "recovered_hex": recovered.hex(),
+        "match": match,
+    }
+    return {
+        "mode": "ECB",
+        "action": "recover",
+        "outcome": "SUCCESS" if match else "FAILED",
+        "objective": "Recover the secret an ECB oracle appends after attacker input",
+        "evidence": evidence,
+        "details": details,
+    }
+
+
+def _ecb_forge(data: dict[str, object]) -> dict[str, object]:
+    from modecrypt.attacks.ecb.copy_and_paste import forge_role_profile
+    from modecrypt.attacks.ecb.oracle import ProfileOracle
+
+    target_role = str(data.get("target_role") or "admin").strip()
+    if not target_role or len(target_role) > 64:
+        raise ValueError("target role must be between 1 and 64 characters")
+
+    oracle = ProfileOracle()
+    forged = forge_role_profile(oracle, target_role=target_role)
+    fields = oracle.parse_role(forged)
+    role_ok = fields.get("role") == target_role
+    evidence = [
+        f"forged a {len(forged)}-byte ECB token ({len(forged) // 16} blocks)",
+        f"decoded fields: {fields}",
+        f"role is {target_role!r}: {role_ok}",
+    ]
+    return {
+        "mode": "ECB",
+        "action": "forge",
+        "outcome": "SUCCESS" if role_ok else "FAILED",
+        "objective": f"Escalate a normal user profile to role={target_role}",
+        "evidence": evidence,
+        "details": {
+            "target_role": target_role,
+            "forged_token": forged.hex(),
+            "forged_len": len(forged),
+            "fields": fields,
+            "role_is_target": role_ok,
+        },
+    }
+
+
+def _cfb_forge(data: dict[str, object]) -> dict[str, object]:
+    from modecrypt.attacks.cfb.attack import forge_admin
+    from modecrypt.attacks.cfb.oracle import CFBTokenOracle
+
+    username = str(data.get("username") or "guest").strip()
+    if not username or len(username) > 64:
+        raise ValueError("username must be between 1 and 64 characters")
+
+    oracle = CFBTokenOracle()
+    original = oracle.make_token(username)
+    forged = forge_admin(original)
+    fields_before = oracle.fields(original)
+    fields_after = oracle.fields(forged)
+    admin_before = oracle.is_admin(original)
+    admin_after = oracle.is_admin(forged)
+    works = (
+        admin_after
+        and not admin_before
+        and fields_after.get("user") == fields_before.get("user")
+    )
+    evidence = [
+        f"original token fields: {fields_before} (admin={admin_before})",
+        f"forged token fields: {fields_after} (admin={admin_after})",
+        "bit flip changed the last ciphertext byte from '0' to '1'",
+        f"admin access escalated: {works}",
+    ]
+    return {
+        "mode": "CFB",
+        "action": "forge",
+        "outcome": "SUCCESS" if works else "FAILED",
+        "objective": "Escalate a CFB session token from admin=0 to admin=1",
+        "evidence": evidence,
+        "details": {
+            "username": username,
+            "original_token": original.hex(),
+            "forged_token": forged.hex(),
+            "fields_before": fields_before,
+            "fields_after": fields_after,
+            "admin_before": admin_before,
+            "admin_after": admin_after,
+        },
+    }
+
+
+def _cfb_analyze(data: dict[str, object]) -> dict[str, object]:
+    from modecrypt.attacks.cfb.analyze import analyze_bit_flip, classify
+
+    plaintext = data.get("plaintext")
+    if plaintext is None:
+        plaintext = "A" * 16 + "B" * 16 + "C" * 16
+    if not isinstance(plaintext, str) or not plaintext:
+        raise ValueError("plaintext must be a non-empty string")
+    raw = plaintext.encode("utf-8")
+    if len(raw) > 4096:
+        raise ValueError("plaintext must be at most 4096 bytes")
+    flip_index = _lab_int(data.get("flip_index"), name="flip_index", default=2)
+    xor_mask = _lab_int(data.get("xor_mask"), name="xor_mask", default=0x01)
+    if not 0 <= flip_index < len(raw):
+        raise ValueError(
+            f"flip_index must be between 0 and {len(raw) - 1} for this plaintext"
+        )
+    if not 0 <= xor_mask <= 255:
+        raise ValueError("xor_mask must be between 0 and 255")
+
+    result = analyze_bit_flip(raw, flip_index, xor_mask)
+    verdict = classify(result)
+    outcome = "SUCCESS" if result["targeted_change"] else "FAILED"
+    evidence = [
+        verdict,
+        f"flipped byte {flip_index}: {raw[flip_index]!r} -> {raw[flip_index] ^ xor_mask!r}",
+        f"changed plaintext bytes: {len(result['changed_indices'])}",
+    ]
+    return {
+        "mode": "CFB",
+        "action": "analyze",
+        "outcome": outcome,
+        "objective": "Observe CFB malleability after flipping one ciphertext bit",
+        "evidence": evidence,
+        "details": {
+            **result,
+            "verdict": verdict,
+            "plaintext_len": len(raw),
+            "xor_mask": xor_mask,
+        },
+    }
+
+
+def _cfb_auth(data: dict[str, object]) -> dict[str, object]:
+    from modecrypt.attacks.cfb.oracle import (
+        MAC_LEN,
+        AuthenticatedCFBTokenOracle,
+    )
+
+    username = str(data.get("username") or "guest").strip()
+    if not username or len(username) > 64:
+        raise ValueError("username must be between 1 and 64 characters")
+
+    oracle = AuthenticatedCFBTokenOracle()
+    blob = oracle.make_token(username)
+    body_end = len(blob) - MAC_LEN
+    tampered = bytearray(blob)
+    tampered[body_end - 1] ^= ord("0") ^ ord("1")
+    rejected = False
+    error_text = ""
+    try:
+        oracle.is_admin(bytes(tampered))
+    except ValueError as error:
+        rejected = True
+        error_text = str(error)
+
+    evidence = [
+        f"original token is admin: {oracle.is_admin(blob)}",
+        (
+            f"tampered token rejected: {error_text}"
+            if rejected
+            else "tampered token ACCEPTED (unexpected)"
+        ),
+    ]
+    return {
+        "mode": "CFB",
+        "action": "auth",
+        "outcome": "SUCCESS" if rejected else "FAILED",
+        "objective": "Verify that an HMAC-protected CFB token rejects tampering",
+        "evidence": evidence,
+        "details": {
+            "username": username,
+            "rejected": rejected,
+            "error": error_text,
+            "mac_len": MAC_LEN,
+            "original_token": blob.hex(),
+            "tampered_token": bytes(tampered).hex(),
+        },
+    }
+
+
+_LAB_ACTIONS = {
+    "/api/ecb/detect": _ecb_detect,
+    "/api/ecb/recover": _ecb_recover,
+    "/api/ecb/forge": _ecb_forge,
+    "/api/cfb/forge": _cfb_forge,
+    "/api/cfb/analyze": _cfb_analyze,
+    "/api/cfb/auth": _cfb_auth,
+}
+
+
 def _load_config(settings: Settings) -> HttpOracleConfig:
     path = settings.oracle_path
     if not path.is_file():
@@ -654,6 +971,12 @@ class WebHandler(BaseHTTPRequestHandler):
         if path in {"/gcm", "/gcm/"}:
             self._serve_ui("gcm.html")
             return
+        if path in {"/ecb", "/ecb/"}:
+            self._serve_ui("ecb.html")
+            return
+        if path in {"/cfb", "/cfb/"}:
+            self._serve_ui("cfb.html")
+            return
         if path.startswith("/static/"):
             self._serve_static(path)
             return
@@ -694,6 +1017,15 @@ class WebHandler(BaseHTTPRequestHandler):
             self._send_json(
                 {"error": "authorization confirmation is required"}, 403
             )
+            return
+
+        if path in _LAB_ACTIONS:
+            try:
+                result = _LAB_ACTIONS[path](data)
+            except (ImportError, ValueError, TypeError, RuntimeError) as error:
+                self._send_json({"error": str(error)}, 400)
+                return
+            self._send_json(result, 200)
             return
 
         kinds = {

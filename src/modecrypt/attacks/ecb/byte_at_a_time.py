@@ -22,8 +22,12 @@ def confirm_ecb(oracle: Oracle, block_size: int) -> bool:
 
 
 def find_prefix_len(oracle: Oracle, block_size: int) -> int:
+    # Use a non-repeating block as the filler. A constant filler such as b"B"
+    # can falsely match the last byte of an unknown random prefix, producing
+    # an early duplicate and the wrong prefix length.
+    filler = bytes((i * 37 + 11) % 256 for i in range(block_size))
     for pad_len in range(block_size):
-        probe = oracle.encrypt(b"A" * pad_len + b"B" * 2 * block_size)
+        probe = oracle.encrypt(b"A" * pad_len + filler * 2)
         blocks = [
             probe[i:i + block_size]
             for i in range(0, len(probe) - block_size + 1, block_size)

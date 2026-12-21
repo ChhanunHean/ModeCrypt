@@ -141,7 +141,8 @@ h2 {
 input[type="text"],
 input[type="number"],
 input:not([type]),
-select {
+select,
+textarea {
   background: #0e0a17;
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -150,6 +151,14 @@ select {
   font-size: 0.92rem;
   outline: none;
   transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+textarea {
+  width: 100%;
+  resize: vertical;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  line-height: 1.5;
 }
 
 select {
