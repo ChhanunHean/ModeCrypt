@@ -68,12 +68,12 @@ The Cryptographic Attack Engine focuses on studying potential weaknesses in encr
 | CBC | Padding Oracle Attack | Explore CBC decryption weaknesses when an implementation exposes distinguishable padding-validation responses. |
 | GCM | Nonce Reuse Analysis | Examine the security consequences of reusing a nonce with the same key. |
 | GCM | Authentication Analysis | Study authentication-tag verification and related security weaknesses. |
-| CTR | Keystream Reuse Analysis | Demonstrate the risks of reusing a nonce and counter sequence with the same key. |
 | ECB | Repeated-Block Analysis | Examine repeated ciphertext blocks and patterns that can reveal plaintext structure. |
 | CFB | Bit-Flipping Analysis | Explore ciphertext malleability and its effects on decrypted plaintext. |
-| OFB | Keystream Analysis | Study keystream behavior and the risks associated with IV reuse. |
 
 **Note:** These techniques do not mean every implementation of an encryption mode is vulnerable. Results depend on implementation details, key and nonce management, authentication, and the surrounding application.
+
+**Team responsibility:** CBC and GCM are implemented by Hean Chhanun. ECB and CFB are implemented by Oeuy Omrin.
 
 ## Project Architecture
 
@@ -93,10 +93,8 @@ ModeCrypt/
 │       ├── attacks/
 │       │   ├── cbc/
 │       │   ├── gcm/
-│       │   ├── ctr/
 │       │   ├── ecb/
-│       │   ├── cfb/
-│       │   └── ofb/
+│       │   └── cfb/
 │       │
 │       ├── core/
 │       ├── crypto/
@@ -131,22 +129,20 @@ ModeCrypt is developed by a team of two members.
 
 | Member | Name | Main Responsibility |
 |---|---|---|
-| 1 | Hean Chhanun | Project Lead, Core Architecture, Cryptanalysis, and Attack Modules |
-| 2 | Oeuy Omrin | Attack Module Development and Cryptographic Analysis |
+| 1 | Hean Chhanun | Project Lead, Core Architecture, Cryptanalysis, CBC and GCM attack modules |
+| 2 | Oeuy Omrin | ECB and CFB attack modules and Cryptographic Analysis |
 
 ### Attack Module Assignment
 
-To maintain balanced development responsibilities, the six planned attack modules are divided equally.
+The four implemented attack modules are divided between the two members.
 
 **Hean Chhanun**
 - CBC — Padding Oracle Attack
-- GCM — Nonce Reuse Analysis
-- CTR — Keystream Reuse Analysis
+- GCM — Nonce Reuse Analysis and Authentication Analysis
 
 **Oeuy Omrin**
 - ECB — Repeated-Block Analysis
 - CFB — Bit-Flipping Analysis
-- OFB — Keystream Analysis
 
 Both members participate in research, testing, code review, documentation, and integration.
 
@@ -519,10 +515,8 @@ git checkout -b feature/cbc-padding-oracle
 - [ ] Develop the Cryptanalysis Engine.
 - [x] Implement the CBC attack module.
 - [x] Implement the GCM attack modules.
-- [ ] Implement the CTR attack module.
 - [x] Implement the ECB attack module.
 - [x] Implement the CFB attack module.
-- [ ] Implement the OFB attack module.
 - [ ] Develop the command-line interface.
 - [x] Add automated tests.
 - [ ] Integrate analysis and attack modules.

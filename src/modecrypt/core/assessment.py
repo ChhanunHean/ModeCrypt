@@ -7,7 +7,7 @@ from modecrypt.core.findings import Finding
 
 AssessmentStatus = Literal["PASS", "FAIL", "UNVERIFIED", "PENDING"]
 
-KNOWN_MODES = frozenset({"CBC", "CFB", "CTR", "ECB", "GCM", "OFB"})
+KNOWN_MODES = frozenset({"CBC", "CFB", "ECB", "GCM"})
 REVIEWS = {"CBC": review_cbc}
 
 
@@ -24,7 +24,7 @@ def assess(evidence: Mapping[str, object]) -> Assessment:
         return Assessment(mode=None, status="UNVERIFIED")
 
     if not isinstance(raw_mode, str) or raw_mode.strip().upper() not in KNOWN_MODES:
-        raise ValueError("mode must be one of CBC, CFB, CTR, ECB, GCM, or OFB")
+        raise ValueError("mode must be one of CBC, CFB, ECB, or GCM")
 
     mode = raw_mode.strip().upper()
     review = REVIEWS.get(mode)
